@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assinaturas</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4f8ef7, #1e3c72);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+      margin-top: 40px;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: #555;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    a {
+      color: #4f8ef7;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 1.5rem;
+    }
+
+    li {
+      background: #f5f5f5;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 16px;
+      background: #4f8ef7;
+      color: white;
+      font-size: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #3a6edc;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Assinaturas da Inspeção <%= inspecaoId %></h2>
+    <p>
+      Usuário: <%= userName %> | 
+      <a href="/dashboard">Voltar</a> | 
+      <a href="/logout">Sair</a>
+    </p>
+
+    <ul>
+      <% assinaturas.forEach(assinatura => { %>
+        <li>
+          <%= assinatura.nome %> (<%= assinatura.cargo %>) - 
+          <%= new Date(assinatura.data_assinatura).toLocaleString() %>
+        </li>
+      <% }) %>
+    </ul>
+
+    <% if (assinaturas.length < 3) { %>
+      <div class="btn-group">
+        <form method="GET" action="/assinaturas/<%= inspecaoId %>">
+          <button type="submit">Assinar Inspeção</button>
+        </form>
+      </div>
+    <% } else { %>
+      <p style="color:red; text-align:center;">Limite de 3 assinaturas alcançado.</p>
+    <% } %>
+
+    <div class="btn-group">
+      <a href="/inspecao/<%= inspecaoId %>/pdf" target="_blank">
+        <button type="button">Imprimir Inspeção (PDF)</button>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
+

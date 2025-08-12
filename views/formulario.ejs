@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Formulário Inspeção Completo</title>
+
+  <style>
+    :root{
+      --primary:#4f8ef7;
+      --primary-dark:#3a6edc;
+      --card-bg:#ffffff;
+      --muted:#666;
+    }
+    body{
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e9f0ff, #dbe9ff);
+      margin:0;
+      padding:20px;
+      display:flex;
+      justify-content:center;
+    }
+    .container{
+      width:100%;
+      max-width:960px;
+      background:var(--card-bg);
+      border-radius:10px;
+      box-shadow:0 6px 24px rgba(20,30,70,0.12);
+      padding:24px;
+      box-sizing:border-box;
+      margin:20px 0;
+    }
+    .top-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:16px;
+    }
+    h2{ margin:0 0 6px 0; color:#222; }
+    .meta{ color:var(--muted); font-size:14px; }
+    .error{ color:#b00020; text-align:center; margin:8px 0; }
+
+    form { width:100%; }
+
+    fieldset{
+      border:1px solid #eef3ff;
+      padding:14px;
+      border-radius:8px;
+      margin-bottom:14px;
+    }
+    legend{
+      font-weight:700;
+      color:var(--primary);
+      padding:0 6px;
+    }
+
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+    label.block{ display:block; font-weight:600; margin-bottom:6px; color:#333; }
+    input[type="text"], input[type="date"], input[type="email"], textarea, select {
+      width:100%;
+      padding:8px 10px;
+      border-radius:6px;
+      border:1px solid #d0d7ef;
+      box-sizing:border-box;
+      font-size:14px;
+    }
+    textarea { min-height:80px; resize:vertical; }
+
+    /* layout para cada item */
+    .item {
+      border-bottom:1px dashed #f0f4ff;
+      padding:10px 0;
+    }
+    .item:last-child { border-bottom: none; }
+
+    .item-desc { font-weight:600; color:#222; margin-bottom:8px; }
+    .item-controls {
+      display:grid;
+      grid-template-columns: 100px 100px 1fr 1fr;
+      gap:8px;
+      align-items:center;
+    }
+    .item-controls label { display:flex; align-items:center; gap:6px; font-weight:500; color:#444; }
+    .small-input { padding:6px 8px; font-size:14px; border-radius:6px; border:1px solid #d0d7ef; }
+
+    /* responsivo */
+    @media (max-width:800px){
+      .item-controls { grid-template-columns: 1fr 1fr; }
+    }
+
+    .actions { display:flex; justify-content:flex-end; gap:12px; margin-top:18px; }
+    button.primary {
+      background:var(--primary);
+      color:#fff;
+      padding:10px 16px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    button.primary:hover { background:var(--primary-dark); }
+
+    a.link { color:var(--primary); text-decoration:none; font-weight:600; }
+    a.link:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h2>Formulário de Inspeção</h2>
+        <div class="meta">Usuário: <%= userName || '—' %>  ·  <a class="link" href="/dashboard">Voltar</a>  ·  <a class="link" href="/logout">Sair</a></div>
+      </div>
+      <div style="text-align:right;">
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <div style="font-size:13px;color:var(--muted)">Preencha e clique em <strong>Salvar Inspeção</strong></div>
+      </div>
+    </div>
+
+    <form method="POST" action="/formulario">
+      <!-- Gerais -->
+      <fieldset>
+        <legend>Dados Gerais</legend>
+
+        <div class="row" style="width:100%;">
+          <div style="flex:1 1 30%;">
+            <label class="block">Unidade Militar</label>
+            <input type="text" name="unidade_militar" required />
+          </div>
+
+          <div style="flex:1 1 20%;">
+            <label class="block">Número do veículo</label>
+            <input type="text" name="num_veiculo" required />
+          </div>
+
+          <div style="flex:1 1 20%;">
+            <label class="block">Matrícula</label>
+            <input type="text" name="matricula" required />
+          </div>
+
+          <div style="flex:1 1 20%;">
+            <label class="block">Data da viagem</label>
+            <input type="date" name="data_viagem" required />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 1 Mecânica -->
+      <fieldset>
+        <legend>1. Mecânica</legend>
+
+        <!-- helper function style repeated item -->
+        <div class="item">
+          <div class="item-desc">1.1 - Verificar o nível e a qualidade do óleo do motor.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.2 - Verificar o nível do fluido de freio.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.3 - Verificar o nível do fluido de direcção.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_3_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_3_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_3_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_3_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.4 - Verificar a quantidade do líquido de refrigeração e completar se necessário.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_4_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_4_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_4_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_4_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.5 - Inspeccionar visualmente as mangueiras quanto a rachaduras ou vazamentos.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_5_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_5_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_5_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_5_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.6 - Procurar sinais de vazamento de óleo, fluido de arrefecimento ou outros.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_6_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_6_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_6_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_6_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.7 - Verificar/inspecionar as correias do motor (desgaste/frouxidão).</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_7_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_7_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_7_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_7_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.8 - Inspecionar visualmente o radiador para possíveis danos/sujidade.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_8_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_8_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_8_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_8_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">1.9 - Verificação de ruídos ou vibrações anormais.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_1_9_op" /> OP</label>
+            <label><input type="checkbox" name="item_1_9_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_1_9_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_1_9_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 2 Freios -->
+      <fieldset>
+        <legend>2. Freios</legend>
+
+        <div class="item">
+          <div class="item-desc">2.1 - Testar o funcionamento adequado do freio do pé.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_2_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_2_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_2_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_2_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">2.2 - Verificar o funcionamento do freio de estacionamento.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_2_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_2_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_2_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_2_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 3 Sistema eléctrico e iluminação -->
+      <fieldset>
+        <legend>3. Sistema eléctrico e iluminação</legend>
+
+        <div class="item">
+          <div class="item-desc">3.1 - Verificar a carga da bateria e se os terminais estão limpos e bem conectados.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_3_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_3_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_3_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_3_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">3.2 - Verificar o funcionamento das luzes (faróis, lanternas, luzes de freio, piscas).</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_3_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_3_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_3_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_3_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">3.3 - Funcionamento da bateria e sistema de carregamento.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_3_3_op" /> OP</label>
+            <label><input type="checkbox" name="item_3_3_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_3_3_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_3_3_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">3.4 - Checar o funcionamento do sistema de ignição e buzina.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_3_4_op" /> OP</label>
+            <label><input type="checkbox" name="item_3_4_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_3_4_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_3_4_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">3.5 - Verificar se o painel de instrumentos funciona corretamente.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_3_5_op" /> OP</label>
+            <label><input type="checkbox" name="item_3_5_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_3_5_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_3_5_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 4 Suspensão e direcção -->
+      <fieldset>
+        <legend>4. Suspensão e direcção</legend>
+
+        <div class="item">
+          <div class="item-desc">4.1 - Inspecção visual da suspensão e direcção.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_4_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_4_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_4_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_4_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">4.2 - Verificação de ruídos anormais ou folgas nos sistemas.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_4_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_4_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_4_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_4_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 5 Transmissão -->
+      <fieldset>
+        <legend>5. Transmissão</legend>
+        <div class="item">
+          <div class="item-desc">5.1 - Testar a transmissão para garantir trocas suaves.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_5_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_5_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_5_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_5_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 6 Componentes de segurança -->
+      <fieldset>
+        <legend>6. Componentes de segurança</legend>
+
+        <div class="item">
+          <div class="item-desc">6.1 - Verificação de cintos de segurança.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_6_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_6_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_6_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_6_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">6.2 - Conferir o kit de primeiros socorros.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_6_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_6_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_6_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_6_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">6.3 - Inspecção de extintores, triângulo e reflectores.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_6_3_op" /> OP</label>
+            <label><input type="checkbox" name="item_6_3_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_6_3_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_6_3_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">6.4 - Pneu sobressalente em boas condições e fixo.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_6_4_op" /> OP</label>
+            <label><input type="checkbox" name="item_6_4_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_6_4_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_6_4_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 7 Cabine -->
+      <fieldset>
+        <legend>7. Cabine</legend>
+
+        <div class="item">
+          <div class="item-desc">7.1 - Verifique se as portas da cabine fecham correctamente.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_7_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_7_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_7_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_7_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">7.2 - Certificar o ajustamento das cadeiras.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_7_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_7_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_7_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_7_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">7.3 - Ajustar espelhos retrovisores e laterais para boa visibilidade.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_7_3_op" /> OP</label>
+            <label><input type="checkbox" name="item_7_3_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_7_3_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_7_3_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">7.4 - Inspeccionar os para-brisas.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_7_4_op" /> OP</label>
+            <label><input type="checkbox" name="item_7_4_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_7_4_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_7_4_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 8 Ferramentas / Equipamentos -->
+      <fieldset>
+        <legend>8. Ferramentas e equipamentos adicionais</legend>
+
+        <div class="item">
+          <div class="item-desc">8.1 - Conferência de macaco, chave de roda, corda, pá, jumpers e outros itens.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_8_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_8_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_8_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_8_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 9 Área de Carga -->
+      <fieldset>
+        <legend>9. Área de Carga</legend>
+
+        <div class="item">
+          <div class="item-desc">9.1 - Certificar se a área de carga está limpa.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_9_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_9_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_9_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_9_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">9.2 - Certificar se os assentos estão bem ajustados.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_9_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_9_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_9_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_9_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">9.3 - Certificar se o taipal tranca como deve ser.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_9_3_op" /> OP</label>
+            <label><input type="checkbox" name="item_9_3_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_9_3_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_9_3_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Seção 10 Geral -->
+      <fieldset>
+        <legend>10. Geral</legend>
+
+        <div class="item">
+          <div class="item-desc">10.1 - Verificar a estrutura geral, os engates de reboque frontal e traseiro.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_10_1_op" /> OP</label>
+            <label><input type="checkbox" name="item_10_1_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_10_1_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_10_1_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">10.2 - Realizar uma Limpeza Geral.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_10_2_op" /> OP</label>
+            <label><input type="checkbox" name="item_10_2_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_10_2_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_10_2_obs" placeholder="Observação" />
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-desc">10.3 - Conferir o nível de combustível para a viagem.</div>
+          <div class="item-controls">
+            <label><input type="checkbox" name="item_10_3_op" /> OP</label>
+            <label><input type="checkbox" name="item_10_3_nop" /> N/OP</label>
+            <input class="small-input" type="text" name="item_10_3_nome" placeholder="Nome" />
+            <input class="small-input" type="text" name="item_10_3_obs" placeholder="Observação" />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a class="link" href="/dashboard">Cancelar</a>
+        <button class="primary" type="submit">Salvar Inspeção</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
